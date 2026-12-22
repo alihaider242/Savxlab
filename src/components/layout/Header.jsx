@@ -5,8 +5,8 @@ import { AnimatePresence, motion } from "framer-motion";
 import { Menu, X, ChevronDown, ArrowUpRight } from "lucide-react";
 
 // अपनी इमेजेज़ का सही पाथ यहाँ सेट करें
-import light1 from "../../assets/images/light1.png";
-import light2 from "../../assets/images/light2.png";
+import light1 from "../../assets/images/light1.webp";
+import light2 from "../../assets/images/light2.webp";
 
 const navLinks = [
   { name: "Home", to: "/" },

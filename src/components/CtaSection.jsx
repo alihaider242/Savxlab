@@ -3,7 +3,7 @@ import { motion } from "framer-motion";
 import { TrendingUp, ArrowUpRight } from "lucide-react";
 
 // ٹیکسٹ کے بیک گراؤنڈ والی امیج کا نام/پاتھ یہاں تبدیل کر لیں
-import ctaBackgroundImage from "../assets/images/section12image.png";
+import ctaBackgroundImage from "../assets/images/section12image.webp";
 
 const SMOOTH_EASE = [0.22, 1, 0.36, 1];
 const VIEWPORT_CONFIG = { once: true, amount: 0.2 };

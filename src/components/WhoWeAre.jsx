@@ -3,7 +3,7 @@ import { motion } from "framer-motion";
 import { Layers, ArrowUpRight } from "lucide-react";
 
 // ਆਪਣੀ ਸੱਜੇ ਪਾਸੇ ਵਾਲੀ ਮੁਕੰਮਲ ਇਮੇਜ ਦਾ ਨਾਮ/ਪਾਥ ਇੱਥੇ ਬਦਲੋ
-import whoWeAreGraphic from "../assets/images/section4image.png";
+import whoWeAreGraphic from "../assets/images/section4image.webp";
 import upGrowthIcon from "../assets/up-growth-icon.png";
 import targetExecutionIcon from "../assets/target-execution-icon.png";
 

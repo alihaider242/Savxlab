@@ -3,7 +3,7 @@ import { motion } from "framer-motion";
 import { ArrowUpRight, ArrowRight } from "lucide-react";
 
 // ਆਪਣੀ ਵੇਵ (Wave) ਇਮੇਜ ਦਾ ਸਹੀ ਪਾਥ ਇੱਥੇ ਸੈੱਟ ਕਰੋ
-import heroLight from "../assets/images/herolight.png";
+import heroLight from "../assets/images/herolight.webp";
 
 const brands = [
   "Lamipak®",

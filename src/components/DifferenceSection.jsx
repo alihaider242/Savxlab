@@ -3,7 +3,7 @@ import { motion } from "framer-motion";
 import { Target, Database, BarChart3, TrendingUp } from "lucide-react";
 
 // اپنی دائیں طرف والی مکمل امیج کا نام/پاتھ یہاں تبدیل کریں
-import differenceGraphic from "../assets/images/section8image.png";
+import differenceGraphic from "../assets/images/section8image.webp";
 
 const SMOOTH_EASE = [0.22, 1, 0.36, 1];
 const VIEWPORT_CONFIG = { once: true, amount: "some" };
