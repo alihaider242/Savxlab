@@ -15,11 +15,40 @@ import FaqSection from "./components/FaqSection";
 import CtaSection from "./components/CtaSection";
 import Footer from "./components/layout/Footer";
 
-function ScrollToTop() {
+// Route کے مطابق صحیح Section ID پر اسکرول کرنے کا میپ
+const routeToSectionId = {
+  "/": "home",
+  "/about": "about",
+  "/services": "services",
+  "/services/data-engineering": "data-engineering",
+  "/services/ai-analytics": "ai-analytics",
+  "/services/cloud-strategy": "cloud-strategy",
+  "/industries": "industries",
+  "/case-studies": "case-studies",
+  "/insights": "insights",
+  "/contact": "contact",
+};
+
+function ScrollToSection() {
   const { pathname } = useLocation();
 
   useEffect(() => {
-    window.scrollTo({ top: 0, left: 0, behavior: "instant" });
+    const targetId = routeToSectionId[pathname];
+
+    if (!targetId || targetId === "home") {
+      window.scrollTo({ top: 0, left: 0, behavior: "smooth" });
+      return;
+    }
+
+    // تھوڑا انتظار تاکہ موبائل ڈراور بند ہونے اور DOM سیٹ ہونے کے بعد درست اسکرول ہو
+    const timer = setTimeout(() => {
+      const element = document.getElementById(targetId);
+      if (element) {
+        element.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+    }, 60);
+
+    return () => clearTimeout(timer);
   }, [pathname]);
 
   return null;
@@ -27,21 +56,39 @@ function ScrollToTop() {
 
 const HomePage = () => (
   <>
-    <Hero />
+    <div id="home" className="scroll-mt-20">
+      <Hero />
+    </div>
     <GrowthSection />
-    <WhoWeAre />
-    <WhatWeDo />
-    <ImpactSection />
-    <DifferenceSection />
-    <HowWeWork />
-    <IndustriesSection />
-    <TestimonialsSection />
-    <FaqSection />
-    <CtaSection />
+    <div id="about" className="scroll-mt-20">
+      <WhoWeAre />
+    </div>
+    <div id="services" className="scroll-mt-20">
+      <WhatWeDo />
+    </div>
+    <div id="ai-analytics" className="scroll-mt-20">
+      <ImpactSection />
+    </div>
+    <div id="cloud-strategy" className="scroll-mt-20">
+      <DifferenceSection />
+    </div>
+    <div id="data-engineering" className="scroll-mt-20">
+      <HowWeWork />
+    </div>
+    <div id="industries" className="scroll-mt-20">
+      <IndustriesSection />
+    </div>
+    <div id="case-studies" className="scroll-mt-20">
+      <TestimonialsSection />
+    </div>
+    <div id="insights" className="scroll-mt-20">
+      <FaqSection />
+    </div>
+    <div id="contact" className="scroll-mt-20">
+      <CtaSection />
+    </div>
   </>
 );
-
-const SectionRoutePage = ({ component: Component }) => <Component />;
 
 export default function App() {
   const [isLoading, setIsLoading] = useState(true);
@@ -52,40 +99,20 @@ export default function App() {
 
   return (
     <>
-      <Loader isLoading={isLoading} onComplete={handleLoaderComplete} />
+      <Loader
+        isLoading={isLoading}
+        durationMs={1800}
+        onComplete={handleLoaderComplete}
+      />
       <BrowserRouter>
-        <ScrollToTop />
+        <ScrollToSection />
         <div className="min-h-screen bg-[#090705] text-white flex flex-col">
           <Header />
 
           <main className="flex-1">
             <Routes>
-              <Route path="/" element={<HomePage />} />
-              <Route path="/about" element={<SectionRoutePage component={WhoWeAre} />} />
-              <Route path="/services" element={<SectionRoutePage component={WhatWeDo} />} />
-              <Route
-                path="/services/data-engineering"
-                element={<SectionRoutePage component={HowWeWork} />}
-              />
-              <Route
-                path="/services/ai-analytics"
-                element={<SectionRoutePage component={ImpactSection} />}
-              />
-              <Route
-                path="/services/cloud-strategy"
-                element={<SectionRoutePage component={DifferenceSection} />}
-              />
-              <Route
-                path="/industries"
-                element={<SectionRoutePage component={IndustriesSection} />}
-              />
-              <Route
-                path="/case-studies"
-                element={<SectionRoutePage component={TestimonialsSection} />}
-              />
-              <Route path="/insights" element={<SectionRoutePage component={FaqSection} />} />
-              <Route path="/contact" element={<SectionRoutePage component={CtaSection} />} />
-              <Route path="*" element={<HomePage />} />
+              {/* تمام راستوں پر پورا HomePage دکھے گا تاکہ کوئی بھی سیکشن غائب نہ ہو */}
+              <Route path="/*" element={<HomePage />} />
             </Routes>
           </main>
 

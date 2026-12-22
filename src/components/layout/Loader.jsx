@@ -4,6 +4,7 @@ import { AnimatePresence, motion } from "framer-motion";
 export default function Loader({
   isLoading = true,
   label = "Syncing Intelligence Streams",
+  durationMs = 2500,
   onComplete,
 }) {
   const [progress, setProgress] = useState(0);
@@ -15,32 +16,37 @@ export default function Loader({
     setVisible(true);
     setProgress(0);
 
+    const startTime = performance.now();
     let doneTimer;
+    let finished = false;
+
     const stepInterval = setInterval(() => {
-      setProgress((prev) => {
-        if (prev >= 100) {
-          clearInterval(stepInterval);
-          return 100;
-        }
-        const next = Math.min(100, prev + Math.floor(Math.random() * 14) + 9);
-        if (next >= 100) {
-          clearInterval(stepInterval);
-          doneTimer = setTimeout(() => {
-            setVisible(false);
-            if (typeof onComplete === "function") {
-              onComplete();
-            }
-          }, 200);
-        }
-        return next;
-      });
-    }, 120);
+      const elapsed = performance.now() - startTime;
+      const ratio = Math.min(1, elapsed / durationMs);
+      // آخری حصے میں تھوڑا سا نیچرل jitter لیکن مجموعی وقت ~durationMs
+      const jitter = ratio < 0.9 ? (Math.random() - 0.5) * 0.04 : 0;
+      const next = Math.min(100, Math.round(Math.max(0, ratio + jitter) * 100));
+
+      setProgress(next);
+
+      if (ratio >= 1 && !finished) {
+        finished = true;
+        setProgress(100);
+        clearInterval(stepInterval);
+        doneTimer = setTimeout(() => {
+          setVisible(false);
+          if (typeof onComplete === "function") {
+            onComplete();
+          }
+        }, 250);
+      }
+    }, 100);
 
     return () => {
       clearInterval(stepInterval);
       clearTimeout(doneTimer);
     };
-  }, [isLoading, onComplete]);
+  }, [isLoading, durationMs, onComplete]);
 
   return (
     <AnimatePresence>
@@ -49,7 +55,7 @@ export default function Loader({
           initial={{ opacity: 1 }}
           exit={{
             opacity: 0,
-            transition: { duration: 0.2, ease: "easeOut" },
+            transition: { duration: 0.25, ease: "easeOut" },
           }}
           className="fixed inset-0 z-[10000] flex items-center justify-center bg-[#090705] text-white font-['Inter',sans-serif] overflow-hidden select-none"
           aria-live="polite"
