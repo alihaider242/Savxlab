@@ -1,9 +1,13 @@
 import React, { useState } from "react";
+import { motion } from "framer-motion";
 import { Mail } from "lucide-react";
 import { FaLinkedinIn } from "react-icons/fa";
 
 // बॉटम-राइट पर लगने वाली इमेज
 import footerAccentImage from "../../assets/images/footer.png";
+
+const SMOOTH_EASE = [0.22, 1, 0.36, 1];
+const VIEWPORT_CONFIG = { once: true, amount: "some" };
 
 const companyLinks = [
   { label: "About Us", href: "#about" },
@@ -26,7 +30,48 @@ const resourceLinks = [
   { label: "Contact", href: "#contact" },
 ];
 
-function TiltColumn({ children, className = "" }) {
+const gridVariants = {
+  hidden: { opacity: 0 },
+  visible: {
+    opacity: 1,
+    transition: {
+      staggerChildren: 0.09,
+      delayChildren: 0.05,
+    },
+  },
+};
+
+const columnVariants = {
+  hidden: (index) => ({
+    opacity: 0,
+    x: index % 2 === 0 ? -24 : 24,
+    y: 18,
+  }),
+  visible: {
+    opacity: 1,
+    x: 0,
+    y: 0,
+    transition: {
+      duration: 0.65,
+      ease: SMOOTH_EASE,
+    },
+  },
+};
+
+const bottomBarVariants = {
+  hidden: { opacity: 0, y: 14 },
+  visible: {
+    opacity: 1,
+    y: 0,
+    transition: {
+      duration: 0.55,
+      delay: 0.15,
+      ease: SMOOTH_EASE,
+    },
+  },
+};
+
+function TiltColumn({ children, className = "", index = 0 }) {
   const [tilt, setTilt] = useState({ rotateX: 0, rotateY: 0 });
 
   const handleMouseMove = (e) => {
@@ -44,7 +89,9 @@ function TiltColumn({ children, className = "" }) {
   };
 
   return (
-    <div
+    <motion.div
+      custom={index}
+      variants={columnVariants}
       onMouseMove={handleMouseMove}
       onMouseLeave={handleMouseLeave}
       style={{
@@ -53,7 +100,7 @@ function TiltColumn({ children, className = "" }) {
       className={`group relative rounded-2xl transition-transform duration-300 ease-out will-change-transform ${className}`}
     >
       <div className="relative z-10">{children}</div>
-    </div>
+    </motion.div>
   );
 }
 
@@ -70,17 +117,30 @@ export default function Footer() {
   return (
     <footer className="relative w-full bg-[#090909] text-white pt-16 sm:pt-20 pb-8 px-4 sm:px-6 lg:px-8 font-['Inter',sans-serif] overflow-hidden border-t border-white/10">
       {/* बॉटम-राइट पर footer.png */}
-      <img
+      <motion.img
         src={footerAccentImage}
         alt=""
         aria-hidden="true"
-        className="pointer-events-none select-none absolute bottom-0 right-0 w-64 sm:w-96 md:w-[32rem] lg:w-[40rem] h-auto max-h-48 sm:max-h-56 object-contain object-right-bottom opacity-95 z-0"
+        initial={{ opacity: 0, x: 24, y: 18 }}
+        whileInView={{ opacity: 0.95, x: 0, y: 0 }}
+        viewport={VIEWPORT_CONFIG}
+        transition={{ duration: 0.9, ease: SMOOTH_EASE }}
+        className="pointer-events-none select-none absolute bottom-0 right-0 w-64 sm:w-96 md:w-[32rem] lg:w-[40rem] h-auto max-h-48 sm:max-h-56 object-contain object-right-bottom z-0"
       />
 
       <div className="relative z-10 max-w-7xl mx-auto">
-        <div className="grid grid-cols-2 md:grid-cols-6 lg:grid-cols-4 xl:grid-cols-5 gap-6 sm:gap-7 lg:gap-8 items-start">
+        <motion.div
+          variants={gridVariants}
+          initial="hidden"
+          whileInView="visible"
+          viewport={VIEWPORT_CONFIG}
+          className="grid grid-cols-2 md:grid-cols-6 lg:grid-cols-4 xl:grid-cols-5 gap-6 sm:gap-7 lg:gap-8 items-start"
+        >
           {/* Brand / Logo */}
-          <TiltColumn className="col-span-2 md:col-span-2 lg:col-span-1 order-1 p-3 sm:p-4 md:border-l-0">
+          <TiltColumn
+            index={0}
+            className="col-span-2 md:col-span-2 lg:col-span-1 order-1 p-3 sm:p-4 md:border-l-0"
+          >
             <div className="flex items-center gap-3">
               <span className="text-xl sm:text-2xl font-black tracking-tight text-white">
                 SAV X
@@ -100,7 +160,10 @@ export default function Footer() {
           </TiltColumn>
 
           {/* Company */}
-          <TiltColumn className="col-span-1 md:col-span-2 lg:col-span-1 order-2 p-3 sm:p-4 md:border-l-0 lg:border-l lg:border-white/12 lg:rounded-none">
+          <TiltColumn
+            index={1}
+            className="col-span-1 md:col-span-2 lg:col-span-1 order-2 p-3 sm:p-4 md:border-l-0 lg:border-l lg:border-white/12 lg:rounded-none"
+          >
             <h3 className="text-sm sm:text-base font-bold text-white tracking-tight">
               Company
             </h3>
@@ -120,7 +183,10 @@ export default function Footer() {
           </TiltColumn>
 
           {/* Our Services (MD पर Company के بالکل ساتھ لیفٹ کی طرف اٹیچ) */}
-          <TiltColumn className="col-span-2 md:col-span-2 lg:col-span-1 order-4 md:order-3 p-3 sm:p-4 md:-ml-4 lg:ml-0 md:border-l-0 lg:border-l lg:border-white/12 lg:rounded-none">
+          <TiltColumn
+            index={2}
+            className="col-span-2 md:col-span-2 lg:col-span-1 order-4 md:order-3 p-3 sm:p-4 md:-ml-4 lg:ml-0 md:border-l-0 lg:border-l lg:border-white/12 lg:rounded-none"
+          >
             <h3 className="text-sm sm:text-base font-bold text-white tracking-tight">
               Our Services
             </h3>
@@ -140,7 +206,10 @@ export default function Footer() {
           </TiltColumn>
 
           {/* Resources */}
-          <TiltColumn className="col-span-1 md:col-span-2 lg:col-span-1 order-3 md:order-5 lg:order-4 p-3 sm:p-4 md:border-l-0 lg:border-l lg:border-white/12 lg:rounded-none">
+          <TiltColumn
+            index={3}
+            className="col-span-1 md:col-span-2 lg:col-span-1 order-3 md:order-5 lg:order-4 p-3 sm:p-4 md:border-l-0 lg:border-l lg:border-white/12 lg:rounded-none"
+          >
             <h3 className="text-sm sm:text-base font-bold text-white tracking-tight">
               Resources
             </h3>
@@ -160,7 +229,10 @@ export default function Footer() {
           </TiltColumn>
 
           {/* Get in Touch */}
-          <TiltColumn className="col-span-2 md:col-span-4 md:col-start-3 lg:col-start-auto lg:col-span-2 xl:col-span-1 order-5 md:order-6 p-3 sm:p-4 md:border-l-0 lg:border-l lg:border-white/12 lg:rounded-none">
+          <TiltColumn
+            index={4}
+            className="col-span-2 md:col-span-4 md:col-start-3 lg:col-start-auto lg:col-span-2 xl:col-span-1 order-5 md:order-6 p-3 sm:p-4 md:border-l-0 lg:border-l lg:border-white/12 lg:rounded-none"
+          >
             <h3 className="text-sm sm:text-base font-bold text-white tracking-tight">
               Get in Touch
             </h3>
@@ -196,10 +268,16 @@ export default function Footer() {
               </a>
             </div>
           </TiltColumn>
-        </div>
+        </motion.div>
 
         {/* बॉटम बार */}
-        <div className="mt-12 pt-6 border-t border-white/12 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs sm:text-sm text-gray-400">
+        <motion.div
+          variants={bottomBarVariants}
+          initial="hidden"
+          whileInView="visible"
+          viewport={VIEWPORT_CONFIG}
+          className="mt-12 pt-6 border-t border-white/12 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs sm:text-sm text-gray-400"
+        >
           <p className="text-center sm:text-left">
             © 2026 SAV x DATA LABS. All Rights Reserved.
           </p>
@@ -218,7 +296,7 @@ export default function Footer() {
               Terms &amp; Conditions
             </a>
           </div>
-        </div>
+        </motion.div>
       </div>
     </footer>
   );

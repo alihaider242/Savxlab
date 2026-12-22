@@ -45,6 +45,71 @@ const services = [
   },
 ];
 
+const SMOOTH_EASE = [0.22, 1, 0.36, 1];
+
+const VIEWPORT_CONFIG = {
+  once: true,
+  amount: "some",
+};
+
+const headerContainer = {
+  hidden: { opacity: 0 },
+  visible: {
+    opacity: 1,
+    transition: {
+      staggerChildren: 0.12,
+    },
+  },
+};
+
+const headerItem = {
+  hidden: { opacity: 0, y: 20 },
+  visible: {
+    opacity: 1,
+    y: 0,
+    transition: {
+      duration: 0.62,
+      ease: SMOOTH_EASE,
+    },
+  },
+};
+
+const gridContainer = {
+  hidden: { opacity: 0 },
+  visible: {
+    opacity: 1,
+    transition: {
+      staggerChildren: 0.09,
+      delayChildren: 0.06,
+    },
+  },
+};
+
+const cardItem = {
+  hidden: { opacity: 0, y: 24, scale: 0.98 },
+  visible: {
+    opacity: 1,
+    y: 0,
+    scale: 1,
+    transition: {
+      duration: 0.58,
+      ease: SMOOTH_EASE,
+    },
+  },
+};
+
+const ctaItem = {
+  hidden: { opacity: 0, y: 18 },
+  visible: {
+    opacity: 1,
+    y: 0,
+    transition: {
+      duration: 0.55,
+      ease: SMOOTH_EASE,
+    },
+  },
+};
+
 function ServiceCard({ item }) {
   const Icon = item.icon;
 
@@ -146,35 +211,68 @@ export default function WhatWeDo() {
       className="w-full bg-[#090909] text-white py-16 sm:py-20 md:py-24 px-4 sm:px-6 lg:px-8 font-['Inter',sans-serif] overflow-x-clip"
     >
       <div className="max-w-7xl mx-auto flex flex-col items-center text-center">
-        {/* Top Badge */}
-        <div className="inline-flex items-center justify-center px-4 py-1.5 rounded-full bg-transparent border border-amber-500/40 mb-6">
-          <span className="text-[10px] sm:text-xs font-bold tracking-[0.18em] text-[#f59e0b] uppercase">
-            What We Do
-          </span>
-        </div>
+        {/* Top Badge & Heading */}
+        <motion.div
+          variants={headerContainer}
+          initial="hidden"
+          whileInView="visible"
+          viewport={VIEWPORT_CONFIG}
+          className="flex flex-col items-center"
+        >
+          <motion.div
+            variants={headerItem}
+            className="inline-flex items-center justify-center px-4 py-1.5 rounded-full bg-transparent border border-amber-500/40 mb-6"
+          >
+            <span className="text-[10px] sm:text-xs font-bold tracking-[0.18em] text-[#f59e0b] uppercase">
+              What We Do
+            </span>
+          </motion.div>
 
-        {/* Heading */}
-        <h2 className="text-[16px] sm:text-3xl md:text-4xl lg:text-5xl xl:text-[50px] font-extrabold tracking-tight leading-[1.15] text-center max-w-4xl">
-          <span className="block text-white">
-            Everything You Need to Reach the
-          </span>
-          <span className="block text-[#f59e0b]">Right People.</span>
-        </h2>
+          <motion.h2
+            variants={headerItem}
+            className="text-[16px] sm:text-3xl md:text-4xl lg:text-5xl xl:text-[50px] font-extrabold tracking-tight leading-[1.15] text-center max-w-4xl"
+          >
+            <span className="block text-white">
+              Everything You Need to Reach the
+            </span>
+            <span className="block text-[#f59e0b]">Right People.</span>
+          </motion.h2>
+        </motion.div>
 
         {/* LG+ Grid */}
         {visibleCount === 6 ? (
-          <div className="mt-10 sm:mt-12 w-full grid grid-cols-3 items-stretch gap-6">
+          <motion.div
+            variants={gridContainer}
+            initial="hidden"
+            whileInView="visible"
+            viewport={VIEWPORT_CONFIG}
+            className="mt-10 sm:mt-12 w-full grid grid-cols-3 items-stretch gap-6"
+          >
             {services.map((item) => (
-              <ServiceCard key={item.title} item={item} />
+              <motion.div
+                key={item.title}
+                variants={cardItem}
+                whileHover={{ y: -4 }}
+                transition={{ duration: 0.25, ease: SMOOTH_EASE }}
+                className="h-full"
+              >
+                <ServiceCard item={item} />
+              </motion.div>
             ))}
-          </div>
+          </motion.div>
         ) : (
           /* SM & MD Slider */
-          <div className="mt-10 sm:mt-12 w-full overflow-hidden">
+          <motion.div
+            initial={{ opacity: 0, y: 22 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={VIEWPORT_CONFIG}
+            transition={{ duration: 0.6, ease: SMOOTH_EASE }}
+            className="mt-10 sm:mt-12 w-full overflow-hidden"
+          >
             <motion.div
               className="flex touch-pan-y"
               animate={{ x: `-${startIndex * slidePercent}%` }}
-              transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+              transition={{ duration: 0.45, ease: SMOOTH_EASE }}
               drag="x"
               dragConstraints={{ left: 0, right: 0 }}
               dragElastic={0.12}
@@ -192,7 +290,7 @@ export default function WhatWeDo() {
                 </div>
               ))}
             </motion.div>
-          </div>
+          </motion.div>
         )}
 
         {/* Controls & Dots */}
@@ -237,9 +335,17 @@ export default function WhatWeDo() {
         )}
 
         {/* Bottom CTA Button */}
-        <div className="mt-10 sm:mt-12">
-          <a
+        <motion.div
+          variants={ctaItem}
+          initial="hidden"
+          whileInView="visible"
+          viewport={VIEWPORT_CONFIG}
+          className="mt-10 sm:mt-12"
+        >
+          <motion.a
             href="#all-services"
+            whileTap={{ scale: 0.98 }}
+            transition={{ duration: 0.18, ease: SMOOTH_EASE }}
             className="group relative inline-flex items-center gap-2 overflow-hidden rounded-full bg-[#f59e0b] hover:bg-[#fbbf24] text-black font-bold text-xs sm:text-sm tracking-wider uppercase px-7 sm:px-8 py-3.5 transition-all duration-300 shadow-[0_0_24px_rgba(245,158,11,0.3)]"
           >
             <span
@@ -248,8 +354,8 @@ export default function WhatWeDo() {
             />
             <span className="relative z-10">View All Services</span>
             <ArrowUpRight className="relative z-10 w-4 h-4 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-          </a>
-        </div>
+          </motion.a>
+        </motion.div>
       </div>
     </section>
   );

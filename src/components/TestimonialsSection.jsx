@@ -8,6 +8,9 @@ import {
   ChevronRight,
 } from "lucide-react";
 
+const SMOOTH_EASE = [0.22, 1, 0.36, 1];
+const VIEWPORT_CONFIG = { once: true, amount: "some" };
+
 const partnerCards = [
   {
     id: "mark-evans",
@@ -67,10 +70,79 @@ const partnerCards = [
   },
 ];
 
-function PartnerCard({ card }) {
+const headerVariants = {
+  hidden: { opacity: 0 },
+  visible: {
+    opacity: 1,
+    transition: {
+      staggerChildren: 0.1,
+    },
+  },
+};
+
+const headerItemVariants = {
+  hidden: { opacity: 0, y: 18 },
+  visible: {
+    opacity: 1,
+    y: 0,
+    transition: {
+      duration: 0.62,
+      ease: SMOOTH_EASE,
+    },
+  },
+};
+
+const mainCardVariants = {
+  hidden: { opacity: 0, x: -30, y: 14 },
+  visible: {
+    opacity: 1,
+    x: 0,
+    y: 0,
+    transition: {
+      duration: 0.7,
+      ease: SMOOTH_EASE,
+    },
+  },
+};
+
+const cardsGridVariants = {
+  hidden: { opacity: 0 },
+  visible: {
+    opacity: 1,
+    transition: {
+      staggerChildren: 0.09,
+      delayChildren: 0.08,
+    },
+  },
+};
+
+const partnerCardVariants = {
+  hidden: (index) => ({
+    opacity: 0,
+    x: index % 2 === 0 ? -22 : 22,
+    y: 18,
+  }),
+  visible: {
+    opacity: 1,
+    x: 0,
+    y: 0,
+    transition: {
+      duration: 0.62,
+      ease: SMOOTH_EASE,
+    },
+  },
+};
+
+function PartnerCard({ card, index = 0 }) {
   if (card.type === "rating") {
     return (
-      <div className="group relative h-full min-h-[210px] sm:min-h-[225px] rounded-2xl bg-[#111111] border border-white/12 hover:border-amber-400/70 p-6 flex flex-col items-center justify-center text-center overflow-hidden transition-colors duration-500 ease-out select-none">
+      <motion.div
+        custom={index}
+        variants={partnerCardVariants}
+        whileHover={{ y: -4 }}
+        transition={{ duration: 0.25, ease: SMOOTH_EASE }}
+        className="group relative h-full min-h-[210px] sm:min-h-[225px] rounded-2xl bg-[#111111] border border-white/12 hover:border-amber-400/70 p-6 flex flex-col items-center justify-center text-center overflow-hidden transition-colors duration-500 ease-out select-none"
+      >
         <span
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(251,191,36,0.22),rgba(234,88,12,0.12)_45%,transparent_82%)] origin-top-right scale-0 opacity-0 transition-all duration-700 ease-out group-hover:scale-150 group-hover:opacity-100"
@@ -99,13 +171,19 @@ function PartnerCard({ card }) {
             <span>in</span>
           </div>
         </div>
-      </div>
+      </motion.div>
     );
   }
 
   if (card.type === "highlight") {
     return (
-      <div className="group relative h-full min-h-[210px] sm:min-h-[225px] rounded-2xl bg-[#f59e0b] text-black p-6 flex flex-col justify-between text-left overflow-hidden transition-transform duration-300 hover:-translate-y-0.5 select-none">
+      <motion.div
+        custom={index}
+        variants={partnerCardVariants}
+        whileHover={{ y: -4 }}
+        transition={{ duration: 0.25, ease: SMOOTH_EASE }}
+        className="group relative h-full min-h-[210px] sm:min-h-[225px] rounded-2xl bg-[#f59e0b] text-black p-6 flex flex-col justify-between text-left overflow-hidden transition-transform duration-300 select-none"
+      >
         <span
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(255,251,235,0.55),rgba(251,146,60,0.28)_50%,transparent_82%)] origin-top-right scale-0 opacity-0 transition-all duration-700 ease-out group-hover:scale-150 group-hover:opacity-100"
@@ -122,12 +200,18 @@ function PartnerCard({ card }) {
             {card.description}
           </p>
         </div>
-      </div>
+      </motion.div>
     );
   }
 
   return (
-    <div className="group relative h-full min-h-[210px] sm:min-h-[225px] rounded-2xl bg-[#111111] border border-white/12 hover:border-amber-400/70 p-5 sm:p-6 flex flex-col justify-between text-left overflow-hidden transition-colors duration-500 ease-out select-none">
+    <motion.div
+      custom={index}
+      variants={partnerCardVariants}
+      whileHover={{ y: -4 }}
+      transition={{ duration: 0.25, ease: SMOOTH_EASE }}
+      className="group relative h-full min-h-[210px] sm:min-h-[225px] rounded-2xl bg-[#111111] border border-white/12 hover:border-amber-400/70 p-5 sm:p-6 flex flex-col justify-between text-left overflow-hidden transition-colors duration-500 ease-out select-none"
+    >
       {/* ٹاپ رائٹ سے پورے کارڈ پر پھیلنے والا ہلکا کلر گریڈینٹ */}
       <span
         aria-hidden="true"
@@ -162,7 +246,7 @@ function PartnerCard({ card }) {
           </p>
         </div>
       </div>
-    </div>
+    </motion.div>
   );
 }
 
@@ -224,30 +308,51 @@ export default function TestimonialsSection() {
       className="w-full bg-[#090909] text-white py-16 sm:py-20 md:py-24 px-4 sm:px-6 lg:px-8 font-['Inter',sans-serif] overflow-x-clip"
     >
       <div className="max-w-7xl mx-auto flex flex-col items-center text-center">
-        {/* Top Badge */}
-        <div className="inline-flex items-center justify-center px-4 py-1.5 rounded-full bg-transparent border border-amber-500/40 mb-6">
-          <span className="text-[10px] sm:text-xs font-bold tracking-[0.18em] text-[#f59e0b] uppercase whitespace-nowrap">
-            What Our Partners Say
-          </span>
-        </div>
+        {/* Top Badge, Heading & Subheading */}
+        <motion.div
+          variants={headerVariants}
+          initial="hidden"
+          whileInView="visible"
+          viewport={VIEWPORT_CONFIG}
+          className="flex flex-col items-center"
+        >
+          <motion.div
+            variants={headerItemVariants}
+            className="inline-flex items-center justify-center px-4 py-1.5 rounded-full bg-transparent border border-amber-500/40 mb-6"
+          >
+            <span className="text-[10px] sm:text-xs font-bold tracking-[0.18em] text-[#f59e0b] uppercase whitespace-nowrap">
+              What Our Partners Say
+            </span>
+          </motion.div>
 
-        {/* Heading */}
-        <h2 className="text-2xl sm:text-4xl md:text-5xl font-extrabold tracking-tight leading-[1.15] text-white">
-          Built on Trust.{" "}
-          <span className="text-[#f59e0b]">Driven by Results.</span>
-        </h2>
+          <motion.h2
+            variants={headerItemVariants}
+            className="text-2xl sm:text-4xl md:text-5xl font-extrabold tracking-tight leading-[1.15] text-white"
+          >
+            Built on Trust.{" "}
+            <span className="text-[#f59e0b]">Driven by Results.</span>
+          </motion.h2>
 
-        {/* Subheading */}
-        <p className="mt-3.5 text-xs sm:text-sm md:text-base text-gray-300/90 max-w-2xl leading-relaxed">
-          Real partnerships are built through consistent execution, transparent
-          communication, and meaningful outcomes.
-        </p>
+          <motion.p
+            variants={headerItemVariants}
+            className="mt-3.5 text-xs sm:text-sm md:text-base text-gray-300/90 max-w-2xl leading-relaxed"
+          >
+            Real partnerships are built through consistent execution, transparent
+            communication, and meaningful outcomes.
+          </motion.p>
+        </motion.div>
 
         {/* LG+ Layout: بائیں طرف فکس مین کارڈ + دائیں طرف 6 کارڈز کا گرڈ */}
         {visibleCount === 6 ? (
           <div className="mt-10 sm:mt-12 w-full grid grid-cols-12 gap-5 lg:gap-6 items-stretch">
             {/* فکس مین کارڈ (سلائیڈ نہیں ہوگا) */}
-            <div className="col-span-3 min-w-0 rounded-2xl bg-[#111111] border border-white/12 p-5 lg:p-6 flex flex-col justify-between text-left">
+            <motion.div
+              variants={mainCardVariants}
+              initial="hidden"
+              whileInView="visible"
+              viewport={VIEWPORT_CONFIG}
+              className="col-span-3 min-w-0 rounded-2xl bg-[#111111] border border-white/12 p-5 lg:p-6 flex flex-col justify-between text-left"
+            >
               <div className="min-w-0">
                 <span className="text-xl font-black leading-none text-[#f59e0b]">
                   “
@@ -262,8 +367,10 @@ export default function TestimonialsSection() {
               </div>
 
               <div className="mt-7">
-                <a
+                <motion.a
                   href="#contact"
+                  whileTap={{ scale: 0.98 }}
+                  transition={{ duration: 0.18, ease: SMOOTH_EASE }}
                   className="group relative inline-flex items-center gap-2 overflow-hidden rounded-full bg-[#f59e0b] hover:bg-[#fbbf24] text-black font-bold text-xs sm:text-sm px-5 py-3 transition-all duration-300"
                 >
                   <span
@@ -272,22 +379,34 @@ export default function TestimonialsSection() {
                   />
                   <span className="relative z-10">Get in Touch</span>
                   <ArrowUpRight className="relative z-10 w-4 h-4 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-                </a>
+                </motion.a>
               </div>
-            </div>
+            </motion.div>
 
             {/* دائیں طرف 6 کارڈز */}
-            <div className="col-span-9 min-w-0 grid grid-cols-3 gap-5 lg:gap-6 items-stretch">
-              {partnerCards.map((card) => (
-                <PartnerCard key={card.id} card={card} />
+            <motion.div
+              variants={cardsGridVariants}
+              initial="hidden"
+              whileInView="visible"
+              viewport={VIEWPORT_CONFIG}
+              className="col-span-9 min-w-0 grid grid-cols-3 gap-5 lg:gap-6 items-stretch"
+            >
+              {partnerCards.map((card, index) => (
+                <PartnerCard key={card.id} card={card} index={index} />
               ))}
-            </div>
+            </motion.div>
           </div>
         ) : (
           /* SM اور MD Layout: مین کارڈ فکس + باقی 6 کارڈز 1-1 سلائیڈر میں */
           <div className="mt-10 sm:mt-12 w-full flex flex-col gap-6">
             {/* فکس مین کارڈ */}
-            <div className="w-full rounded-2xl bg-[#111111] border border-white/12 p-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-5 text-left">
+            <motion.div
+              variants={mainCardVariants}
+              initial="hidden"
+              whileInView="visible"
+              viewport={VIEWPORT_CONFIG}
+              className="w-full rounded-2xl bg-[#111111] border border-white/12 p-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-5 text-left"
+            >
               <div className="max-w-xl min-w-0">
                 <span className="text-xl font-black leading-none text-[#f59e0b]">
                   “
@@ -301,8 +420,10 @@ export default function TestimonialsSection() {
                 </p>
               </div>
 
-              <a
+              <motion.a
                 href="#contact"
+                whileTap={{ scale: 0.98 }}
+                transition={{ duration: 0.18, ease: SMOOTH_EASE }}
                 className="group relative inline-flex items-center justify-center gap-2 overflow-hidden rounded-full bg-[#f59e0b] hover:bg-[#fbbf24] text-black font-bold text-xs sm:text-sm px-5 py-3 shrink-0 transition-all duration-300"
               >
                 <span
@@ -311,33 +432,39 @@ export default function TestimonialsSection() {
                 />
                 <span className="relative z-10">Get in Touch</span>
                 <ArrowUpRight className="relative z-10 w-4 h-4 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-              </a>
-            </div>
+              </motion.a>
+            </motion.div>
 
             {/* 6 کارڈز کا سلائیڈنگ ٹریک */}
-            <div className="w-full overflow-hidden">
+            <motion.div
+              variants={cardsGridVariants}
+              initial="hidden"
+              whileInView="visible"
+              viewport={VIEWPORT_CONFIG}
+              className="w-full overflow-hidden"
+            >
               <motion.div
                 className="flex touch-pan-y"
                 animate={{ x: `-${startIndex * slidePercent}%` }}
-                transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+                transition={{ duration: 0.45, ease: SMOOTH_EASE }}
                 drag="x"
                 dragConstraints={{ left: 0, right: 0 }}
                 dragElastic={0.12}
                 dragDirectionLock
                 onDragEnd={handleDragEnd}
               >
-                {partnerCards.map((card) => (
+                {partnerCards.map((card, index) => (
                   <div
                     key={card.id}
                     className={`shrink-0 px-2 sm:px-2.5 ${
                       visibleCount === 1 ? "w-full" : "w-1/2"
                     }`}
                   >
-                    <PartnerCard card={card} />
+                    <PartnerCard card={card} index={index} />
                   </div>
                 ))}
               </motion.div>
-            </div>
+            </motion.div>
 
             {/* سلائیڈر کنٹرولز اور ڈاٹس */}
             {maxStartIndex > 0 && (

@@ -5,6 +5,9 @@ import { ChevronDown, ChevronUp } from "lucide-react";
 // टॉप-लेफ्ट पर लगने वाली इमेज
 import topLeftAccentImage from "../assets/images/section11image.png";
 
+const SMOOTH_EASE = [0.22, 1, 0.36, 1];
+const VIEWPORT_CONFIG = { once: true, amount: "some" };
+
 const faqs = [
   {
     number: "01",
@@ -32,6 +35,56 @@ const faqs = [
   },
 ];
 
+const headerVariants = {
+  hidden: { opacity: 0 },
+  visible: {
+    opacity: 1,
+    transition: {
+      staggerChildren: 0.1,
+    },
+  },
+};
+
+const headerItemVariants = {
+  hidden: { opacity: 0, y: 18 },
+  visible: {
+    opacity: 1,
+    y: 0,
+    transition: {
+      duration: 0.62,
+      ease: SMOOTH_EASE,
+    },
+  },
+};
+
+const listVariants = {
+  hidden: { opacity: 0 },
+  visible: {
+    opacity: 1,
+    transition: {
+      staggerChildren: 0.09,
+      delayChildren: 0.06,
+    },
+  },
+};
+
+const faqItemVariants = {
+  hidden: (idx) => ({
+    opacity: 0,
+    x: idx % 2 === 0 ? -22 : 22,
+    y: 16,
+  }),
+  visible: {
+    opacity: 1,
+    x: 0,
+    y: 0,
+    transition: {
+      duration: 0.62,
+      ease: SMOOTH_EASE,
+    },
+  },
+};
+
 export default function FaqSection() {
   const [openIndex, setOpenIndex] = useState(0);
 
@@ -45,40 +98,69 @@ export default function FaqSection() {
       className="relative w-full bg-[#090909] text-white py-16 sm:py-20 md:py-24 px-4 sm:px-6 lg:px-8 font-['Inter',sans-serif] overflow-x-clip"
     >
       {/* सिर्फ़ टॉप-लेफ्ट पर इमेज */}
-      <img
+      <motion.img
         src={topLeftAccentImage}
         alt=""
         aria-hidden="true"
-        className="pointer-events-none select-none absolute top-0 left-0 w-24 sm:w-32 md:w-40 h-20 sm:h-28 md:h-32 object-contain object-left-top opacity-85"
+        initial={{ opacity: 0, x: -16, y: -12 }}
+        whileInView={{ opacity: 0.85, x: 0, y: 0 }}
+        viewport={VIEWPORT_CONFIG}
+        transition={{ duration: 0.9, ease: SMOOTH_EASE }}
+        className="pointer-events-none select-none absolute top-0 left-0 w-24 sm:w-32 md:w-40 h-20 sm:h-28 md:h-32 object-contain object-left-top"
       />
 
       <div className="relative z-10 max-w-5xl mx-auto flex flex-col items-center text-center">
-        {/* Top Badge */}
-        <div className="inline-flex items-center justify-center px-4 py-1.5 rounded-full bg-transparent border border-amber-500/45 mb-5 sm:mb-6">
-          <span className="text-[10px] sm:text-xs font-bold tracking-[0.18em] text-[#f59e0b] uppercase whitespace-nowrap">
-            Got Questions?
-          </span>
-        </div>
+        {/* Top Badge, Heading & Subheading */}
+        <motion.div
+          variants={headerVariants}
+          initial="hidden"
+          whileInView="visible"
+          viewport={VIEWPORT_CONFIG}
+          className="flex flex-col items-center"
+        >
+          <motion.div
+            variants={headerItemVariants}
+            className="inline-flex items-center justify-center px-4 py-1.5 rounded-full bg-transparent border border-amber-500/45 mb-5 sm:mb-6"
+          >
+            <span className="text-[10px] sm:text-xs font-bold tracking-[0.18em] text-[#f59e0b] uppercase whitespace-nowrap">
+              Got Questions?
+            </span>
+          </motion.div>
 
-        {/* Heading */}
-        <h2 className="text-2xl sm:text-4xl md:text-5xl lg:text-[54px] font-extrabold tracking-tight leading-[1.15] text-white">
-          Everything You <span className="text-[#f59e0b]">Need to Know.</span>
-        </h2>
+          <motion.h2
+            variants={headerItemVariants}
+            className="text-2xl sm:text-4xl md:text-5xl lg:text-[54px] font-extrabold tracking-tight leading-[1.15] text-white"
+          >
+            Everything You <span className="text-[#f59e0b]">Need to Know.</span>
+          </motion.h2>
 
-        {/* Subheading */}
-        <p className="mt-3 sm:mt-4 text-xs sm:text-sm md:text-base text-gray-300/90 max-w-2xl leading-relaxed">
-          Find quick answers to common questions about our services, process, and
-          approach.
-        </p>
+          <motion.p
+            variants={headerItemVariants}
+            className="mt-3 sm:mt-4 text-xs sm:text-sm md:text-base text-gray-300/90 max-w-2xl leading-relaxed"
+          >
+            Find quick answers to common questions about our services, process, and
+            approach.
+          </motion.p>
+        </motion.div>
 
         {/* Accordion List */}
-        <div className="mt-10 sm:mt-12 w-full flex flex-col gap-3.5 sm:gap-4 text-left">
+        <motion.div
+          variants={listVariants}
+          initial="hidden"
+          whileInView="visible"
+          viewport={VIEWPORT_CONFIG}
+          className="mt-10 sm:mt-12 w-full flex flex-col gap-3.5 sm:gap-4 text-left"
+        >
           {faqs.map((item, idx) => {
             const isOpen = openIndex === idx;
 
             return (
-              <div
+              <motion.div
                 key={item.number}
+                custom={idx}
+                variants={faqItemVariants}
+                whileHover={{ y: -2 }}
+                transition={{ duration: 0.22, ease: SMOOTH_EASE }}
                 className={`group relative rounded-2xl border overflow-hidden transition-colors duration-500 ease-out ${
                   isOpen
                     ? "bg-[#191005]/95 border-amber-400/75"
@@ -130,7 +212,7 @@ export default function FaqSection() {
                       initial={{ height: 0, opacity: 0 }}
                       animate={{ height: "auto", opacity: 1 }}
                       exit={{ height: 0, opacity: 0 }}
-                      transition={{ duration: 0.32, ease: [0.22, 1, 0.36, 1] }}
+                      transition={{ duration: 0.32, ease: SMOOTH_EASE }}
                       className="relative z-10 overflow-hidden"
                     >
                       <div className="px-4 sm:px-6 pb-5 sm:pb-6 pt-1 sm:pl-[5.25rem] text-xs sm:text-sm md:text-[15px] text-gray-200/90 leading-relaxed border-t border-amber-500/15">
@@ -139,10 +221,10 @@ export default function FaqSection() {
                     </motion.div>
                   )}
                 </AnimatePresence>
-              </div>
+              </motion.div>
             );
           })}
-        </div>
+        </motion.div>
       </div>
     </section>
   );

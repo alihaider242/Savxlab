@@ -1,8 +1,12 @@
 import React from "react";
+import { motion } from "framer-motion";
 import { Target, Database, BarChart3, TrendingUp } from "lucide-react";
 
 // اپنی دائیں طرف والی مکمل امیج کا نام/پاتھ یہاں تبدیل کریں
 import differenceGraphic from "../assets/images/section8image.png";
+
+const SMOOTH_EASE = [0.22, 1, 0.36, 1];
+const VIEWPORT_CONFIG = { once: true, amount: "some" };
 
 const features = [
   {
@@ -27,6 +31,74 @@ const features = [
   },
 ];
 
+const leftColumnVariants = {
+  hidden: { opacity: 0, x: -34 },
+  visible: {
+    opacity: 1,
+    x: 0,
+    transition: {
+      duration: 0.72,
+      ease: SMOOTH_EASE,
+      staggerChildren: 0.09,
+      delayChildren: 0.06,
+    },
+  },
+};
+
+const leftItemVariants = {
+  hidden: { opacity: 0, y: 18 },
+  visible: {
+    opacity: 1,
+    y: 0,
+    transition: {
+      duration: 0.58,
+      ease: SMOOTH_EASE,
+    },
+  },
+};
+
+const gridContainerVariants = {
+  hidden: { opacity: 0 },
+  visible: {
+    opacity: 1,
+    transition: {
+      staggerChildren: 0.08,
+      delayChildren: 0.05,
+    },
+  },
+};
+
+const featureCardVariants = {
+  hidden: (index) => ({
+    opacity: 0,
+    x: index % 2 === 0 ? -24 : 24,
+    y: 14,
+  }),
+  visible: {
+    opacity: 1,
+    x: 0,
+    y: 0,
+    transition: {
+      duration: 0.6,
+      ease: SMOOTH_EASE,
+    },
+  },
+};
+
+const graphicVariants = {
+  hidden: { opacity: 0, x: 40, scale: 0.97 },
+  visible: {
+    opacity: 1,
+    x: 0,
+    scale: 1,
+    transition: {
+      duration: 0.82,
+      delay: 0.12,
+      ease: SMOOTH_EASE,
+    },
+  },
+};
+
 export default function DifferenceSection() {
   return (
     <section
@@ -35,33 +107,72 @@ export default function DifferenceSection() {
     >
       <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-8 items-center">
         {/* بایاں حصہ: ہیڈنگ، تفصیل اور 2x2 فیچرز */}
-        <div className="lg:col-span-6 flex flex-col items-start text-left min-w-0">
-          <span className="text-[10px] sm:text-xs font-bold tracking-[0.2em] text-[#f59e0b] uppercase mb-3">
+        <motion.div
+          variants={leftColumnVariants}
+          initial="hidden"
+          whileInView="visible"
+          viewport={VIEWPORT_CONFIG}
+          className="lg:col-span-6 flex flex-col items-start text-left min-w-0"
+        >
+          <motion.span
+            variants={leftItemVariants}
+            className="text-[10px] sm:text-xs font-bold tracking-[0.2em] text-[#f59e0b] uppercase mb-3"
+          >
             The SAV x Data Labs Difference
-          </span>
+          </motion.span>
 
           {/* SM پر تقریباً 3 لائنیں، LG پر صاف 2 لائنیں */}
-          <h2 className="text-[23px] sm:text-3xl md:text-[40px] lg:text-[38px] xl:text-[44px] font-extrabold tracking-tight leading-[1.16] text-white max-w-xl">
-            <span className="block">Not Just More Leads.</span>
-            <span className="block">
+          <motion.h2
+            variants={leftItemVariants}
+            className="text-[23px] sm:text-3xl md:text-[40px] lg:text-[38px] xl:text-[44px] font-extrabold tracking-tight leading-[1.16] text-white max-w-xl"
+          >
+            <motion.span
+              initial={{ opacity: 0, x: -18 }}
+              whileInView={{ opacity: 1, x: 0 }}
+              viewport={VIEWPORT_CONFIG}
+              transition={{ duration: 0.55, ease: SMOOTH_EASE }}
+              className="block"
+            >
+              Not Just More Leads.
+            </motion.span>
+            <motion.span
+              initial={{ opacity: 0, x: 18 }}
+              whileInView={{ opacity: 1, x: 0 }}
+              viewport={VIEWPORT_CONFIG}
+              transition={{ duration: 0.55, delay: 0.08, ease: SMOOTH_EASE }}
+              className="block"
+            >
               Better <span className="text-[#f59e0b]">Opportunities.</span>
-            </span>
-          </h2>
+            </motion.span>
+          </motion.h2>
 
-          <p className="mt-3.5 sm:mt-4 text-xs sm:text-sm lg:text-[13px] xl:text-sm text-gray-300/90 leading-relaxed max-w-lg lg:line-clamp-3">
+          <motion.p
+            variants={leftItemVariants}
+            className="mt-3.5 sm:mt-4 text-xs sm:text-sm lg:text-[13px] xl:text-sm text-gray-300/90 leading-relaxed max-w-lg lg:line-clamp-3"
+          >
             Your business deserves more than generic databases and disconnected
             campaigns. We bring strategy, precision, and execution together.
-          </p>
+          </motion.p>
 
           {/* 2x2 فیچرز گرڈ */}
-          <div className="mt-6 sm:mt-8 w-full grid grid-cols-1 sm:grid-cols-2">
+          <motion.div
+            variants={gridContainerVariants}
+            initial="hidden"
+            whileInView="visible"
+            viewport={VIEWPORT_CONFIG}
+            className="mt-6 sm:mt-8 w-full grid grid-cols-1 sm:grid-cols-2"
+          >
             {features.map((item, index) => {
               const Icon = item.icon;
               const isLeftCol = index % 2 === 0;
               const isTopRow = index < 2;
 
               return (
-                <div
+                <motion.div
+                  custom={index}
+                  variants={featureCardVariants}
+                  whileHover={{ y: -2 }}
+                  transition={{ duration: 0.22, ease: SMOOTH_EASE }}
                   key={item.title}
                   className={`flex items-center gap-3 lg:gap-2.5 xl:gap-3.5 py-4 lg:py-3.5 xl:py-5 min-w-0 ${
                     isLeftCol
@@ -96,15 +207,19 @@ export default function DifferenceSection() {
                       {item.description}
                     </p>
                   </div>
-                </div>
+                </motion.div>
               );
             })}
-          </div>
-        </div>
+          </motion.div>
+        </motion.div>
 
         {/* دایاں حصہ: مکمل گرافک امیج (بغیر کسی اضافی باکس کے) */}
         <div className="lg:col-span-6 flex items-center justify-center min-w-0">
-          <img
+          <motion.img
+            variants={graphicVariants}
+            initial="hidden"
+            whileInView="visible"
+            viewport={VIEWPORT_CONFIG}
             src={differenceGraphic}
             alt="Precision targeting, verified data, strategic intelligence and measurable growth"
             className="w-full max-w-[500px] lg:max-w-[520px] xl:max-w-[580px] h-auto object-contain select-none pointer-events-none"

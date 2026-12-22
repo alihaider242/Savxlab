@@ -9,6 +9,9 @@ import {
   ChevronRight,
 } from "lucide-react";
 
+const SMOOTH_EASE = [0.22, 1, 0.36, 1];
+const VIEWPORT_CONFIG = { once: true, amount: "some" };
+
 const steps = [
   {
     number: "01.",
@@ -44,11 +47,68 @@ const steps = [
   },
 ];
 
-function StepCard({ item }) {
+const headerVariants = {
+  hidden: { opacity: 0 },
+  visible: {
+    opacity: 1,
+    transition: {
+      staggerChildren: 0.1,
+    },
+  },
+};
+
+const headerItemVariants = {
+  hidden: { opacity: 0, x: -20, y: 12 },
+  visible: {
+    opacity: 1,
+    x: 0,
+    y: 0,
+    transition: {
+      duration: 0.62,
+      ease: SMOOTH_EASE,
+    },
+  },
+};
+
+const cardsGridVariants = {
+  hidden: { opacity: 0 },
+  visible: {
+    opacity: 1,
+    transition: {
+      staggerChildren: 0.1,
+      delayChildren: 0.06,
+    },
+  },
+};
+
+const stepCardVariants = {
+  hidden: (index) => ({
+    opacity: 0,
+    x: index % 2 === 0 ? -24 : 24,
+    y: 18,
+  }),
+  visible: {
+    opacity: 1,
+    x: 0,
+    y: 0,
+    transition: {
+      duration: 0.65,
+      ease: SMOOTH_EASE,
+    },
+  },
+};
+
+function StepCard({ item, index = 0 }) {
   const Icon = item.icon;
 
   return (
-    <div className="group relative h-full min-h-[250px] lg:min-h-[245px] xl:min-h-[280px] rounded-2xl bg-[#0b0b0b] border border-white/12 hover:border-amber-400/70 p-5 lg:p-5 xl:p-6 flex flex-col items-start text-left overflow-hidden transition-colors duration-500 ease-out select-none">
+    <motion.div
+      custom={index}
+      variants={stepCardVariants}
+      whileHover={{ y: -4 }}
+      transition={{ duration: 0.25, ease: SMOOTH_EASE }}
+      className="group relative h-full min-h-[250px] lg:min-h-[245px] xl:min-h-[280px] rounded-2xl bg-[#0b0b0b] border border-white/12 hover:border-amber-400/70 p-5 lg:p-5 xl:p-6 flex flex-col items-start text-left overflow-hidden transition-colors duration-500 ease-out select-none"
+    >
       {/* टॉप-राइट से पूरे कार्ड पर फैलने वाला हल्का कलर ग्रेडिएंट */}
       <span
         aria-hidden="true"
@@ -80,7 +140,7 @@ function StepCard({ item }) {
       <p className="relative z-10 mt-3 text-xs lg:text-[12.5px] xl:text-sm text-gray-400 leading-relaxed transition-colors duration-300 group-hover:text-gray-200">
         {item.description}
       </p>
-    </div>
+    </motion.div>
   );
 }
 
@@ -142,57 +202,84 @@ export default function HowWeWork() {
       className="w-full bg-[#090909] text-white py-16 sm:py-20 md:py-24 px-4 sm:px-6 lg:px-8 font-['Inter',sans-serif] overflow-x-clip"
     >
       <div className="max-w-7xl mx-auto flex flex-col items-center text-center">
-        {/* Top Badge */}
-        <div className="inline-flex items-center justify-center px-4 py-1.5 rounded-full bg-transparent border border-amber-500/40 mb-6">
-          <span className="text-[10px] sm:text-xs font-bold tracking-[0.18em] text-[#f59e0b] uppercase whitespace-nowrap">
-            How We Work
-          </span>
-        </div>
+        {/* Top Badge, Heading & Subheading */}
+        <motion.div
+          variants={headerVariants}
+          initial="hidden"
+          whileInView="visible"
+          viewport={VIEWPORT_CONFIG}
+          className="flex flex-col items-center"
+        >
+          <motion.div
+            variants={headerItemVariants}
+            className="inline-flex items-center justify-center px-4 py-1.5 rounded-full bg-transparent border border-amber-500/40 mb-6"
+          >
+            <span className="text-[10px] sm:text-xs font-bold tracking-[0.18em] text-[#f59e0b] uppercase whitespace-nowrap">
+              How We Work
+            </span>
+          </motion.div>
 
-        {/* Heading — MD पर संतुलित फ़ॉन्ट साइज़ */}
-        <h2 className="text-2xl sm:text-3xl md:text-3xl lg:text-5xl font-extrabold tracking-tight leading-[1.18] text-white">
-          A Smarter Process. A{" "}
-          <span className="text-[#f59e0b]">Stronger Pipeline.</span>
-        </h2>
+          <motion.h2
+            variants={headerItemVariants}
+            className="text-2xl sm:text-3xl md:text-3xl lg:text-5xl font-extrabold tracking-tight leading-[1.18] text-white"
+          >
+            A Smarter Process. A{" "}
+            <span className="text-[#f59e0b]">Stronger Pipeline.</span>
+          </motion.h2>
 
-        {/* Subheading */}
-        <p className="mt-3.5 text-xs sm:text-sm md:text-sm lg:text-base text-gray-300/90 max-w-2xl leading-relaxed">
-          From the first conversation to measurable results, every step is built
-          around your business objectives.
-        </p>
+          <motion.p
+            variants={headerItemVariants}
+            className="mt-3.5 text-xs sm:text-sm md:text-sm lg:text-base text-gray-300/90 max-w-2xl leading-relaxed"
+          >
+            From the first conversation to measurable results, every step is built
+            around your business objectives.
+          </motion.p>
+        </motion.div>
 
         {/* LG+ Grid */}
         {visibleCount === 4 ? (
-          <div className="mt-10 sm:mt-12 w-full grid grid-cols-4 items-stretch gap-4 lg:gap-5 xl:gap-6">
-            {steps.map((item) => (
-              <StepCard key={item.number} item={item} />
+          <motion.div
+            variants={cardsGridVariants}
+            initial="hidden"
+            whileInView="visible"
+            viewport={VIEWPORT_CONFIG}
+            className="mt-10 sm:mt-12 w-full grid grid-cols-4 items-stretch gap-4 lg:gap-5 xl:gap-6"
+          >
+            {steps.map((item, index) => (
+              <StepCard key={item.number} item={item} index={index} />
             ))}
-          </div>
+          </motion.div>
         ) : (
           /* SM और MD पर 1-1 कार्ड स्लाइडिंग ट्रैक */
-          <div className="mt-10 sm:mt-12 w-full overflow-hidden">
+          <motion.div
+            variants={cardsGridVariants}
+            initial="hidden"
+            whileInView="visible"
+            viewport={VIEWPORT_CONFIG}
+            className="mt-10 sm:mt-12 w-full overflow-hidden"
+          >
             <motion.div
               className="flex touch-pan-y"
               animate={{ x: `-${startIndex * slidePercent}%` }}
-              transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+              transition={{ duration: 0.45, ease: SMOOTH_EASE }}
               drag="x"
               dragConstraints={{ left: 0, right: 0 }}
               dragElastic={0.12}
               dragDirectionLock
               onDragEnd={handleDragEnd}
             >
-              {steps.map((item) => (
+              {steps.map((item, index) => (
                 <div
                   key={item.number}
                   className={`shrink-0 px-2 sm:px-2.5 ${
                     visibleCount === 1 ? "w-full" : "w-1/2"
                   }`}
                 >
-                  <StepCard item={item} />
+                  <StepCard item={item} index={index} />
                 </div>
               ))}
             </motion.div>
-          </div>
+          </motion.div>
         )}
 
         {/* SM और MD स्लाइडर कंट्रोल्स और डॉट्स */}

@@ -9,9 +9,13 @@ import {
   ChevronLeft,
   ChevronRight,
 } from "lucide-react";
+import ScrollReveal from "./ScrollReveal";
 
 // اپنی بیک گراؤنڈ امیج (ٹاپ لیفٹ اور باٹم رائٹ کلر والی امیج) کا نام/پاتھ یہاں تبدیل کریں
 import backgroundImage from "../assets/images/section6image.png";
+
+const SMOOTH_EASE = [0.22, 1, 0.36, 1];
+const VIEWPORT_CONFIG = { once: true, amount: "some" };
 
 const metrics = [
   {
@@ -40,11 +44,45 @@ const metrics = [
   },
 ];
 
-function MetricCard({ item }) {
+const cardsGridVariants = {
+  hidden: { opacity: 0 },
+  visible: {
+    opacity: 1,
+    transition: {
+      staggerChildren: 0.1,
+      delayChildren: 0.06,
+    },
+  },
+};
+
+const cardItemVariants = {
+  hidden: (index) => ({
+    opacity: 0,
+    x: index % 2 === 0 ? -24 : 24,
+    y: 18,
+  }),
+  visible: {
+    opacity: 1,
+    x: 0,
+    y: 0,
+    transition: {
+      duration: 0.65,
+      ease: SMOOTH_EASE,
+    },
+  },
+};
+
+function MetricCard({ item, index = 0 }) {
   const Icon = item.icon;
 
   return (
-    <div className="group relative h-full min-h-[168px] sm:min-h-[178px] rounded-2xl bg-[#0b0b0b]/90 border border-white/12 hover:border-amber-400/70 p-5 sm:p-6 flex flex-col justify-start overflow-hidden transition-colors duration-500 ease-out select-none">
+    <motion.div
+      custom={index}
+      variants={cardItemVariants}
+      whileHover={{ y: -4 }}
+      transition={{ duration: 0.25, ease: SMOOTH_EASE }}
+      className="group relative h-full min-h-[168px] sm:min-h-[178px] rounded-2xl bg-[#0b0b0b]/90 border border-white/12 hover:border-amber-400/70 p-5 sm:p-6 flex flex-col justify-start overflow-hidden transition-colors duration-500 ease-out select-none"
+    >
       {/* ٹاپ رائٹ سے پورے کارڈ پر پھیلنے والا ہلکا کلر گریڈینٹ */}
       <span
         aria-hidden="true"
@@ -71,7 +109,7 @@ function MetricCard({ item }) {
           {item.description}
         </p>
       </div>
-    </div>
+    </motion.div>
   );
 }
 
@@ -133,67 +171,94 @@ export default function ImpactSection() {
       className="relative w-full bg-[#090909] text-white py-16 sm:py-20 md:py-24 px-4 sm:px-6 lg:px-8 font-['Inter',sans-serif] overflow-x-clip"
     >
       {/* بیک گراؤنڈ امیج */}
-      <img
+      <motion.img
         src={backgroundImage}
         alt=""
         aria-hidden="true"
-        className="pointer-events-none select-none absolute inset-0 w-full h-full object-cover opacity-90"
+        initial={{ opacity: 0 }}
+        whileInView={{ opacity: 0.9 }}
+        viewport={VIEWPORT_CONFIG}
+        transition={{ duration: 1, ease: SMOOTH_EASE }}
+        className="pointer-events-none select-none absolute inset-0 w-full h-full object-cover"
       />
 
       <div className="relative z-10 max-w-7xl mx-auto flex flex-col items-center text-center">
         {/* Top Badge */}
-        <div className="inline-flex items-center justify-center px-4 py-1.5 rounded-full border border-amber-500/40 bg-[#140e06]/80 mb-6">
+        <ScrollReveal
+          as="div"
+          className="inline-flex items-center justify-center px-4 py-1.5 rounded-full border border-amber-500/40 bg-[#140e06]/80 mb-6"
+        >
           <span className="text-[10px] sm:text-xs font-bold tracking-[0.18em] text-[#f59e0b] uppercase whitespace-nowrap">
             The Impact Behind The Data
           </span>
-        </div>
+        </ScrollReveal>
 
         {/* Heading — LG پر ایک لائن، SM/MD پر 2 لائنوں میں */}
-        <h2 className="text-[18px] sm:text-4xl md:text-[44px] lg:text-[42px] font-extrabold tracking-tight leading-[1.15] max-w-5xl">
+        <ScrollReveal
+          as="h2"
+          direction="left"
+          className="text-[18px] sm:text-4xl md:text-[44px] lg:text-[42px] font-extrabold tracking-tight leading-[1.15] max-w-5xl"
+        >
           <span className="block lg:inline text-white">
             Numbers That Move Business{" "}
           </span>
           <span className="block lg:inline text-[#f59e0b]">Forward.</span>
-        </h2>
+        </ScrollReveal>
 
         {/* Subheading */}
-        <p className="mt-4 text-xs sm:text-sm md:text-base text-gray-300/90 max-w-2xl leading-relaxed">
+        <ScrollReveal
+          as="p"
+          delay={0.08}
+          className="mt-4 text-xs sm:text-sm md:text-base text-gray-300/90 max-w-2xl leading-relaxed"
+        >
           We combine focused research, verified contact data, and strategic
           campaigns to help businesses create meaningful opportunities.
-        </p>
+        </ScrollReveal>
 
         {/* LG+ پر 4 کارڈز کا گرڈ */}
         {visibleCount === 4 ? (
-          <div className="mt-10 sm:mt-12 w-full grid grid-cols-4 items-stretch gap-5 lg:gap-6">
-            {metrics.map((item) => (
-              <MetricCard key={item.title} item={item} />
+          <motion.div
+            variants={cardsGridVariants}
+            initial="hidden"
+            whileInView="visible"
+            viewport={VIEWPORT_CONFIG}
+            className="mt-10 sm:mt-12 w-full grid grid-cols-4 items-stretch gap-5 lg:gap-6"
+          >
+            {metrics.map((item, index) => (
+              <MetricCard key={item.title} item={item} index={index} />
             ))}
-          </div>
+          </motion.div>
         ) : (
           /* SM اور MD پر 1-1 کارڈ سلائیڈنگ ٹریک */
-          <div className="mt-10 sm:mt-12 w-full overflow-hidden">
+          <motion.div
+            variants={cardsGridVariants}
+            initial="hidden"
+            whileInView="visible"
+            viewport={VIEWPORT_CONFIG}
+            className="mt-10 sm:mt-12 w-full overflow-hidden"
+          >
             <motion.div
               className="flex touch-pan-y"
               animate={{ x: `-${startIndex * slidePercent}%` }}
-              transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+              transition={{ duration: 0.45, ease: SMOOTH_EASE }}
               drag="x"
               dragConstraints={{ left: 0, right: 0 }}
               dragElastic={0.12}
               dragDirectionLock
               onDragEnd={handleDragEnd}
             >
-              {metrics.map((item) => (
+              {metrics.map((item, index) => (
                 <div
                   key={item.title}
                   className={`shrink-0 px-2 sm:px-2.5 ${
                     visibleCount === 1 ? "w-full" : "w-1/2"
                   }`}
                 >
-                  <MetricCard item={item} />
+                  <MetricCard item={item} index={index} />
                 </div>
               ))}
             </motion.div>
-          </div>
+          </motion.div>
         )}
 
         {/* SM اور MD پر ڈاٹس اور تیر */}
@@ -238,13 +303,17 @@ export default function ImpactSection() {
         )}
 
         {/* Footer Note */}
-        <div className="mt-8 sm:mt-10 inline-flex items-center justify-center gap-2 text-xs sm:text-sm text-gray-400">
+        <ScrollReveal
+          as="div"
+          delay={0.12}
+          className="mt-8 sm:mt-10 inline-flex items-center justify-center gap-2 text-xs sm:text-sm text-gray-400"
+        >
           <Info className="w-4 h-4 text-[#f59e0b] shrink-0" />
           <span>
             All metrics should be verified and approved by the client before
             publishing.
           </span>
-        </div>
+        </ScrollReveal>
       </div>
     </section>
   );
